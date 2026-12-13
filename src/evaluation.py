@@ -11,7 +11,7 @@ import pandas as pd
 
 from . import config
 
-METHODS = ["tfidf", "bm25", "boolean_bm25"]
+METHODS = ["tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram", "boolean_bm25"]
 
 
 def precision_at_k(ranked, rel, k):
@@ -111,7 +111,7 @@ def coverage_table(queries, results, qrels, k=10):
     for q in queries:
         g = qrels.get(q["id"], {})
         row = {"query_id": q["id"]}
-        for m in ("tfidf", "bm25"):
+        for m in ("tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram"):
             top = results[q["id"]][m][:k]
             row[m] = sum(d in g for d in top) / max(len(top), 1)
         rows.append(row)

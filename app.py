@@ -20,6 +20,9 @@ METHOD_LABELS = {
     "TF-IDF + Cosine": "tfidf",
     "Boolean (AND / OR / NOT)": "boolean",
     "Bandingkan TF-IDF vs BM25": "both",
+    "Bandingkan semua metode berperingkat": "all_ranked",
+    "Word2Vec CBOW": "word2vec_cbow",
+    "Word2Vec Skip-gram": "word2vec_skipgram",
 }
 EXAMPLES = ["harga beras naik", "operasi pasar minyak goreng", "stok beras Bulog", "harga cabai turun",
             "kucing terbang"]
@@ -41,7 +44,7 @@ def render_results(engine, res, k, explain):
         st.markdown(f"**{r['rank']}. [{r['title']}]({r['url']})**")
         st.caption(f"Skor: {score}  |  {r['doc_id']}  |  {r['url']}")
         st.write(r["snippet"])
-        if explain and res["method"] != "boolean":
+        if explain and res["method"] in ("tfidf", "bm25"):
             with st.expander("Penguraian skor per term"):
                 tbl, dl, ln = engine.explain_doc(res["query"], r["doc_id"])
                 st.caption(f"panjang dokumen = {dl} (avgdl = {engine.index.avgdl:.1f}) | faktor panjang = {ln:.3f}")
@@ -70,6 +73,7 @@ def main():
         if METHOD_LABELS[method_label] in ("bm25", "both"):
             k1 = st.slider("k1 (saturasi TF)", 0.0, 3.0, config.K1, 0.1)
             b = st.slider("b (normalisasi panjang)", 0.0, 1.0, config.B, 0.05)
+        st.caption(f"Word2Vec: dimensi={config.W2V_VECTOR_SIZE}, window={config.W2V_WINDOW}, epochs={config.W2V_EPOCHS}")
         st.markdown("**Contoh query**")
         for ex in EXAMPLES:
             if st.button(ex, key=f"ex_{ex}"):
@@ -82,7 +86,15 @@ def main():
     if go:
         engine.bm25 = BM25Retriever(engine.index, k1, b)          
         method = METHOD_LABELS[method_label]
-        if method == "both":
+        if method == "all_ranked":
+            methods = [("tfidf", "TF-IDF + Cosine"), ("bm25", "BM25"),
+                       ("word2vec_cbow", "Word2Vec CBOW"), ("word2vec_skipgram", "Word2Vec Skip-gram")]
+            cols = st.columns(2)
+            for i, (method_name, heading) in enumerate(methods):
+                with cols[i % 2]:
+                    st.subheader(heading)
+                    render_results(engine, engine.search(query, method_name, k), k, explain)
+        elif method == "both":
             c1, c2 = st.columns(2)
             with c1:
                 st.subheader("TF-IDF + Cosine")

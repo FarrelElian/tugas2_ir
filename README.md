@@ -29,11 +29,12 @@ tugas2_ir/
 └── requirements.txt
 ```
 
-## Instalasi
-Python 3.9 atau lebih baru.
-```
-pip install -r requirements.txt
-```
+### Instalasi dan menjalankan
+```bash
+python -m pip install -r requirements.txt
+python main.py
+streamlit run app.py
+
 
 ## Cara menjalankan
 | Tujuan | Perintah |
@@ -64,3 +65,27 @@ pip install -r requirements.txt
 - Angka dibuang saat preprocessing, sehingga query berbasis angka tidak didukung.
 - Dengan ±10 query, selisih TF-IDF vs BM25 perlu dibaca bersama interval bootstrap pada log bagian 12.
 - Recall dihitung terhadap dokumen relevan yang ada di pool; dokumen tak berlabel dianggap tidak relevan.
+
+
+## Penambahan Word2Vec (CBOW dan Skip-gram)
+
+Menambahkan dua retriever semantic tambahan:
+- `word2vec_cbow`: CBOW memprediksi kata target dari konteks sekitarnya.
+- `word2vec_skipgram`: Skip-gram memprediksi konteks dari kata target.
+
+Model dilatih secara lokal dari `docs_tokens` (hasil preprocessing dataset project).
+Representasi query dan dokumen menggunakan **IDF-weighted mean embedding**, lalu
+diurutkan dengan **Cosine Similarity**. 
+
+### Parameter
+Atur di `src/config.py`:
+- `W2V_VECTOR_SIZE`: dimensi vektor (default 100).
+- `W2V_WINDOW`: lebar konteks (default 5).
+- `W2V_MIN_COUNT`: frekuensi minimum kata (default 1).
+- `W2V_EPOCHS`: jumlah epoch (default 30).
+- `W2V_WORKERS`: jumlah worker (default 1 untuk membantu reproduksibilitas).
+- `W2V_SEED`: seed random (default 42).
+
+```
+
+

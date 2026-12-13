@@ -1,4 +1,4 @@
-"""Mesin pencari sederhana: menyatukan preprocessing, index, dan tiga model retrieval.
+"""Mesin pencari sederhana: menyatukan preprocessing, index, retrieval lexical, dan Word2Vec semantic retrieval.
 
 Alur data dari query sampai Top-k:
 
@@ -25,13 +25,14 @@ from .bm25 import BM25Retriever
 from .indexing import InvertedIndex
 from .preprocessing import build_docs_tokens, default_preprocessor, load_and_clean
 from .tfidf_retrieval import TfidfRetriever
+from .word2vec_retrieval import Word2VecRetriever
 from .utils import rank_docs
 
 OPERATOR_RE = re.compile(r"\b(AND|OR|NOT)\b")
 
 
 class SearchEngine:
-    METHODS = ("tfidf", "bm25", "boolean")
+    METHODS = ("tfidf", "bm25", "boolean", "word2vec_cbow", "word2vec_skipgram")
 
     def __init__(self, data_path=None, k1=config.K1, b=config.B):
         self.df, self.clean_log = load_and_clean(data_path)
@@ -42,6 +43,11 @@ class SearchEngine:
         self.boolean = BooleanRetriever(self.index, self.pre)
         self.tfidf = TfidfRetriever(self.index)
         self.bm25 = BM25Retriever(self.index, k1, b)
+        w2v_args = dict(vector_size=config.W2V_VECTOR_SIZE, window=config.W2V_WINDOW,
+                        min_count=config.W2V_MIN_COUNT, epochs=config.W2V_EPOCHS,
+                        workers=config.W2V_WORKERS, seed=config.W2V_SEED)
+        self.word2vec_cbow = Word2VecRetriever(self.docs_tokens, sg=0, **w2v_args)
+        self.word2vec_skipgram = Word2VecRetriever(self.docs_tokens, sg=1, **w2v_args)
 
     # ---------- pemrosesan query ----------
     def analyze_query(self, query, method="bm25"):
@@ -158,7 +164,7 @@ def run_cli(engine):
             print("Selesai.")
             break
         method = input("Metode [tfidf/bm25/boolean/both] (default bm25): ").strip().lower() or "bm25"
-        if method not in {"tfidf", "bm25", "boolean", "both"}:
+        if method not in {"tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram", "boolean", "both"}:
             print("Metode tidak dikenal, memakai bm25.")
             method = "bm25"
         ks = input("Top-k (default 5): ").strip()
@@ -169,6 +175,7 @@ def run_cli(engine):
 
 def run_demo(engine):
     for q, m in [("harga beras naik", "tfidf"), ("harga beras naik", "bm25"),
+                 ("harga beras naik", "word2vec_cbow"), ("harga beras naik", "word2vec_skipgram"),
                  ("beras AND harga AND naik", "boolean"),
                  ("kucing terbang", "bm25"), ("dan yang di", "bm25")]:
         print(engine.format_results(engine.search(q, m, 3)))

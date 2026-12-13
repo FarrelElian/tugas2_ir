@@ -25,7 +25,8 @@ def experiment1(engine, results, queries, k=5):
         rows = []
         for i in range(k):
             row = {"rank": i + 1}
-            for m, name in (("tfidf", "TF-IDF"), ("bm25", "BM25")):
+            for m, name in (("tfidf", "TF-IDF"), ("bm25", "BM25"),
+                            ("word2vec_cbow", "W2V-CBOW"), ("word2vec_skipgram", "W2V-SG")):
                 if i < len(r[m]):
                     d = r[m][i]
                     row[f"{name} judul"] = f"{d}: {info.loc[d, 'title'][:50]}"
@@ -41,7 +42,7 @@ def export_topk(engine, results, queries, path, k=config.TOP_K):
     rows = []
     for q in queries:
         qt = results[q["id"]]["tokens"]
-        for m in ["tfidf", "bm25"]:
+        for m in ["tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram"]:
             for rnk, d in enumerate(results[q["id"]][m][:k], 1):
                 rows.append({"query_id": q["id"], "query": q["text"], "method": m, "rank": rnk, "doc_id": d,
                              "score": round(results[q["id"]]["s_" + m][d], 5), "title": engine.info.loc[d, "title"],

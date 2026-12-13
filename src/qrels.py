@@ -31,18 +31,22 @@ def load_queries(path=None):
 
 
 def build_results(engine, queries):
-    """Jalankan TF-IDF, BM25, Boolean, dan Boolean->BM25 untuk semua query."""
+    """Jalankan seluruh retriever lexical dan semantic untuk semua query."""
     from .utils import rank_docs
     results = {}
     for q in queries:
         qt = engine.pre(q["text"])
         s_tf, s_bm = engine.tfidf.score(qt), engine.bm25.score(qt)
+        s_wc = engine.word2vec_cbow.score(qt)
+        s_ws = engine.word2vec_skipgram.score(qt)
         bl = engine.boolean.evaluate(q["boolean"])
         bl_set = set(bl)
         results[q["id"]] = {
             "tfidf": rank_docs(s_tf), "bm25": rank_docs(s_bm), "boolean": bl,
             "boolean_bm25": [d for d in rank_docs(s_bm) if d in bl_set],     # filter Boolean, urut BM25
-            "s_tfidf": s_tf, "s_bm25": s_bm, "tokens": qt,
+            "s_tfidf": s_tf, "s_bm25": s_bm,
+            "word2vec_cbow": rank_docs(s_wc), "word2vec_skipgram": rank_docs(s_ws),
+            "s_word2vec_cbow": s_wc, "s_word2vec_skipgram": s_ws, "tokens": qt,
         }
     return results
 
@@ -51,7 +55,7 @@ def build_results(engine, queries):
 def pooled_docs(results, qid, depth=config.POOL_DEPTH):
     r = results[qid]
     pool = []
-    for d in r["tfidf"][:depth] + r["bm25"][:depth]:
+    for d in r["tfidf"][:depth] + r["bm25"][:depth] + r["word2vec_cbow"][:depth] + r["word2vec_skipgram"][:depth]:
         if d not in pool:
             pool.append(d)
     bl = sorted(r["boolean"], key=lambda d: (-r["s_bm25"].get(d, 0.0), d))[:depth]

@@ -178,16 +178,29 @@ def run(args):
     print(f"Parameter: k1 = {engine.bm25.k1}, b = {engine.bm25.b}\n")
     bm25_analysis(engine, H / "bm25_saturasi.png")
 
-    # ------------------------------------------------------------------ 8. sanity
-    section("8. UJI KEBENARAN IMPLEMENTASI")
+    # ------------------------------------------------------------------ 8. Word2Vec
+    section("8. WORD2VEC - CBOW DAN SKIP-GRAM (SEMANTIC RETRIEVAL)")
+    print("CBOW (sg=0): memprediksi kata target dari konteks. Skip-gram (sg=1): memprediksi konteks dari kata target.")
+    print("Embedding dilatih dari token dokumen; query/dokumen = IDF-weighted mean embedding; ranking = cosine similarity.")
+    print(f"Parameter: vector_size={config.W2V_VECTOR_SIZE}, window={config.W2V_WINDOW}, "
+          f"min_count={config.W2V_MIN_COUNT}, epochs={config.W2V_EPOCHS}, workers={config.W2V_WORKERS}, seed={config.W2V_SEED}")
+    for method in ("word2vec_cbow", "word2vec_skipgram"):
+        result = engine.search(ex_q, method, 5)
+        print(f"\\n{method.upper()} | query={ex_q!r} | top-5:")
+        show(pd.DataFrame([{"rank": i, "doc_id": d, "score": result["scores"][d],
+                            "judul": info.loc[d, "title"][:70]}
+                           for i, d in enumerate(result["ranked"][:5], 1)]))
+
+    # ------------------------------------------------------------------ 9. sanity
+    section("9. UJI KEBENARAN IMPLEMENTASI")
     sanity_tests.run_all(engine)
 
     # ------------------------------------------------------------------ 9. search engine
-    section("9. MESIN PENCARI SEDERHANA - contoh penggunaan (antarmuka web: streamlit run app.py)")
+    section("10. MESIN PENCARI SEDERHANA - contoh penggunaan (antarmuka web: streamlit run app.py)")
     run_demo(engine)
 
     # ------------------------------------------------------------------ 10. exp 1
-    section("10. EKSPERIMEN 1 - Top-5 dan skor, TF-IDF+cosine vs BM25 untuk 10 query uji")
+    section("11. EKSPERIMEN 1 - Top-5 dan skor, TF-IDF+cosine vs BM25 untuk 10 query uji")
     queries = load_queries()
     results = build_results(engine, queries)
     for q in queries:
@@ -199,7 +212,7 @@ def run(args):
     print(f"\nDisimpan: {H / 'hasil_ranking_topk.csv'} (top-10 lengkap dengan URL dan cuplikan)")
 
     # ------------------------------------------------------------------ 11. qrels
-    section("11. POOLING DAN RELEVANCE JUDGMENT")
+    section("12. POOLING DAN RELEVANCE JUDGMENT")
     pool = build_pool(results, queries)
     qrels, mode, source, template, n_missing = load_labels(engine, queries, pool)
     n_new = int((template["status"] == "BARU").sum())
@@ -223,7 +236,7 @@ def run(args):
     }).reindex([q["id"] for q in queries]).T, index=True)
 
     # ------------------------------------------------------------------ 12. evaluation
-    section(f"12. EVALUASI | mode label: {mode}")
+    section(f"13. EVALUASI | mode label: {mode}")
     per_query, summary = run_eval(queries, results, qrels, thr=1)
     per_query_strict, summary_strict = run_eval(queries, results, qrels, thr=2, warn=False)
     print("Ringkasan - relevansi LONGGAR (grade >= 1), rata-rata atas query:")
@@ -260,15 +273,15 @@ def run(args):
     print(f"\nGrafik disimpan: {H / 'perbandingan_metode.png'}")
 
     # ------------------------------------------------------------------ 13. exp 2
-    section("13. EKSPERIMEN 2 - Perbedaan ranking VSM cosine vs BM25")
+    section("14. EKSPERIMEN 2 - Perbedaan ranking VSM cosine vs BM25")
     experiment2(engine, results, queries, qrels, per_query)
 
     # ------------------------------------------------------------------ 14. exp 3
-    section("14. EKSPERIMEN 3 - Query pendek dan spesifik (pengaruh tf dan panjang dokumen)")
+    section("15. EKSPERIMEN 3 - Query pendek dan spesifik (pengaruh tf dan panjang dokumen)")
     s3, _ = experiment3(engine, results, queries)
 
     # ------------------------------------------------------------------ 15. analisis
-    section("15. ANALISIS LANJUTAN")
+    section("16. ANALISIS LANJUTAN")
     print("(a) Sensitivitas parameter BM25 (MAP, relevansi longgar):")
     sensitivity_grid(engine, queries, qrels)
     print("\n(b) Ablasi preprocessing (pool dari konfigurasi default -> konfigurasi lain sedikit dirugikan):")
@@ -279,7 +292,7 @@ def run(args):
             inspect_query(engine, results, queries, qrels, qid, "bm25")
 
     # ------------------------------------------------------------------ 16. ekspor
-    section("16. EKSPOR HASIL")
+    section("17. EKSPOR HASIL")
     qrows = []
     for q, row in zip(queries, load_queries_rows(queries)):
         g = qrels.get(q["id"], {})
@@ -308,8 +321,10 @@ def run(args):
     section("RINGKASAN")
     print(f"Dokumen: {index.N} | vocabulary: {len(index.postings)} | mode label: {mode}")
     if not summary.empty:
-        print(f"MAP  -> TF-IDF: {summary.loc['tfidf', 'MAP']:.4f} | BM25: {summary.loc['bm25', 'MAP']:.4f}")
-        print(f"nDCG@10 -> TF-IDF: {summary.loc['tfidf', 'nDCG@10']:.4f} | BM25: {summary.loc['bm25', 'nDCG@10']:.4f}")
+        print("MAP      -> " + " | ".join(f"{m}: {summary.loc[m, 'MAP']:.4f}"
+              for m in ["tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram"]))
+        print("nDCG@10  -> " + " | ".join(f"{m}: {summary.loc[m, 'nDCG@10']:.4f}"
+              for m in ["tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram"]))
         r = sig.loc["AP"]
         print(f"Selisih AP (BM25 - TF-IDF) = {r['selisih']:.4f}, CI95 [{r['CI95_bawah']:.4f}, {r['CI95_atas']:.4f}] "
               f"-> {'TIDAK ' if r['CI95_bawah'] <= 0 <= r['CI95_atas'] else ''}bermakna pada data ini")

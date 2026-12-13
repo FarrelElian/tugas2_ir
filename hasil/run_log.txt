@@ -2,7 +2,7 @@
 ====================================================================================================
 TUGAS 2 - RETRIEVAL DATA DAN MESIN PENCARI SEDERHANA | LOG EKSEKUSI
 ====================================================================================================
-Waktu eksekusi : 2026-10-26 17:26:06
+Waktu eksekusi : 2026-12-13 15:10:10
 Python / OS    : 3.13.7 / Windows-11-10.0.26300-SP0
 pandas / numpy : 2.2.3 / 2.1.3
 Konfigurasi    : stemming=True stopword=True keep_words=['naik'] k1=1.2 b=0.75 top_k=10 pool=10
@@ -190,13 +190,34 @@ satgas satgas  18 0.119      0.924     2.106
  sidak  sidak   8 0.053      1.276     2.884
 
 ====================================================================================================
-8. UJI KEBENARAN IMPLEMENTASI
+8. WORD2VEC - CBOW DAN SKIP-GRAM (SEMANTIC RETRIEVAL)
+====================================================================================================
+CBOW (sg=0): memprediksi kata target dari konteks. Skip-gram (sg=1): memprediksi konteks dari kata target.
+Embedding dilatih dari token dokumen; query/dokumen = IDF-weighted mean embedding; ranking = cosine similarity.
+Parameter: vector_size=100, window=5, min_count=1, epochs=30, workers=1, seed=42
+\nWORD2VEC_CBOW | query='harga beras naik' | top-5:
+ rank doc_id  score                                                                  judul
+    1    D11 2.1432                 Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu/Kg!
+    2    D18 2.1357              BPS Catat Harga Beras Naik September 2026, Begini Datanya
+    3    D75 2.0325             Sidak ke Pasar, Bos Bulog Temukan Harga Beras Premium Naik
+    4    D37 1.9174 Harga Cabai Rawit-Bawang di Pasar Galiran Naik Jelang Galungan dan Kun
+    5    D12 1.8880 Pramono: Harga Pangan di Jakarta Naik Sedikit, tapi Tak Akan Ganggu In
+\nWORD2VEC_SKIPGRAM | query='harga beras naik' | top-5:
+ rank doc_id  score                                                                  judul
+    1    D11 2.1432                 Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu/Kg!
+    2    D18 2.1357              BPS Catat Harga Beras Naik September 2026, Begini Datanya
+    3    D75 2.0325             Sidak ke Pasar, Bos Bulog Temukan Harga Beras Premium Naik
+    4    D37 1.9174 Harga Cabai Rawit-Bawang di Pasar Galiran Naik Jelang Galungan dan Kun
+    5    D12 1.8880 Pramono: Harga Pangan di Jakarta Naik Sedikit, tapi Tak Akan Ganggu In
+
+====================================================================================================
+9. UJI KEBENARAN IMPLEMENTASI
 ====================================================================================================
 Uji korpus mini LULUS: TF-IDF = matriks penuh, BM25 = rumus langsung, Boolean = himpunan, query salah ditolak.
 Korpus asli, query 'harga beras naik': selisih maksimum skor TF-IDF (index vs matriks penuh) = 2.08e-17
 
 ====================================================================================================
-9. MESIN PENCARI SEDERHANA - contoh penggunaan (antarmuka web: streamlit run app.py)
+10. MESIN PENCARI SEDERHANA - contoh penggunaan (antarmuka web: streamlit run app.py)
 ====================================================================================================
 ==========================================================================================
 Query: 'harga beras naik' | metode: TFIDF | token query: ['harga', 'beras', 'naik']
@@ -219,6 +240,44 @@ Dokumen cocok: 150 | ditampilkan: Top-3
 
 ==========================================================================================
 Query: 'harga beras naik' | metode: BM25 | token query: ['harga', 'beras', 'naik']
+Dokumen cocok: 150 | ditampilkan: Top-3
+
+1. Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu/Kg!
+   URL     : https://finance.detik.com/berita-ekonomi-bisnis/d-8670918/harga-cabai-rawit-tambah-mahal-hampir-rp-100-ribu-kg
+   Skor    : 2.1432   [D11]
+   Cuplikan: Komoditas pangan yang mengalami kenaikan harga antara lain beras, cabai, daging sapi dan telur ayam.
+
+2. BPS Catat Harga Beras Naik September 2026, Begini Datanya
+   URL     : https://finance.detik.com/berita-ekonomi-bisnis/d-8687587/bps-catat-harga-beras-naik-september-2026-begini-datanya
+   Skor    : 2.1357   [D18]
+   Cuplikan: Badan Pusat Statistik (BPS) mencatat harga beras masih mengalami kenaikan pada September 2026.
+
+3. Sidak ke Pasar, Bos Bulog Temukan Harga Beras Premium Naik
+   URL     : https://finance.detik.com/berita-ekonomi-bisnis/d-8649586/sidak-ke-pasar-bos-bulog-temukan-harga-beras-premium-naik
+   Skor    : 2.0325   [D75]
+   Cuplikan: Berdasarkan pantauan detikcom , Sabtu (5/9/2026), saat memantau harga beras di salan satu kios, pedagang mengatakan terjadi kenaikan harga beras premium.
+
+==========================================================================================
+Query: 'harga beras naik' | metode: WORD2VEC_CBOW | token query: ['harga', 'beras', 'naik']
+Dokumen cocok: 150 | ditampilkan: Top-3
+
+1. Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu/Kg!
+   URL     : https://finance.detik.com/berita-ekonomi-bisnis/d-8670918/harga-cabai-rawit-tambah-mahal-hampir-rp-100-ribu-kg
+   Skor    : 2.1432   [D11]
+   Cuplikan: Komoditas pangan yang mengalami kenaikan harga antara lain beras, cabai, daging sapi dan telur ayam.
+
+2. BPS Catat Harga Beras Naik September 2026, Begini Datanya
+   URL     : https://finance.detik.com/berita-ekonomi-bisnis/d-8687587/bps-catat-harga-beras-naik-september-2026-begini-datanya
+   Skor    : 2.1357   [D18]
+   Cuplikan: Badan Pusat Statistik (BPS) mencatat harga beras masih mengalami kenaikan pada September 2026.
+
+3. Sidak ke Pasar, Bos Bulog Temukan Harga Beras Premium Naik
+   URL     : https://finance.detik.com/berita-ekonomi-bisnis/d-8649586/sidak-ke-pasar-bos-bulog-temukan-harga-beras-premium-naik
+   Skor    : 2.0325   [D75]
+   Cuplikan: Berdasarkan pantauan detikcom , Sabtu (5/9/2026), saat memantau harga beras di salan satu kios, pedagang mengatakan terjadi kenaikan harga beras premium.
+
+==========================================================================================
+Query: 'harga beras naik' | metode: WORD2VEC_SKIPGRAM | token query: ['harga', 'beras', 'naik']
 Dokumen cocok: 150 | ditampilkan: Top-3
 
 1. Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu/Kg!
@@ -276,7 +335,7 @@ Query: 'dan yang di' | metode: BM25 | token query: []
 
 
 ====================================================================================================
-10. EKSPERIMEN 1 - Top-5 dan skor, TF-IDF+cosine vs BM25 untuk 10 query uji
+11. EKSPERIMEN 1 - Top-5 dan skor, TF-IDF+cosine vs BM25 untuk 10 query uji
 ====================================================================================================
 Q1   harga beras naik               token=['harga', 'beras', 'naik'] | boolean:  55 dok | tfidf/bm25 cocok: 150/150
 Q2   harga cabai turun              token=['harga', 'cabai', 'turun'] | boolean:  43 dok | tfidf/bm25 cocok: 133/133
@@ -290,132 +349,140 @@ Q9   impor beras                    token=['impor', 'beras'] | boolean:   8 dok 
 Q10  satgas pangan sidak pasar      token=['satgas', 'pangan', 'sidak', 'pasar'] | boolean:  16 dok | tfidf/bm25 cocok: 135/135
 
 Q1 | 'harga beras naik' | token: ['harga', 'beras', 'naik']
- rank                                            TF-IDF judul  TF-IDF skor                                              BM25 judul  BM25 skor
-    1 D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu       0.0892 D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu     2.1432
-    2 D18: BPS Catat Harga Beras Naik September 2026, Begini        0.0663 D18: BPS Catat Harga Beras Naik September 2026, Begini      2.1357
-    3 D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem       0.0547 D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem     2.0325
-    4 D45: Harga Sembako Jatim Hari Ini: Daging Ayam, Minyak        0.0542 D37: Harga Cabai Rawit-Bawang di Pasar Galiran Naik Jel     1.9174
-    5 D29: Harga Sembako Jatim Hari Ini: Cabai Naik Semua, Ay       0.0540 D12: Pramono: Harga Pangan di Jakarta Naik Sedikit, tap     1.8880
+ rank                                            TF-IDF judul  TF-IDF skor                                              BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1 D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu       0.0892 D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu     2.1432  D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu         0.9033  D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu       0.8492
+    2 D18: BPS Catat Harga Beras Naik September 2026, Begini        0.0663 D18: BPS Catat Harga Beras Naik September 2026, Begini      2.1357  D28: Harga Cabai di Palembang Masih Tinggi, Pedagang Ku         0.8653  D28: Harga Cabai di Palembang Masih Tinggi, Pedagang Ku       0.7907
+    3 D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem       0.0547 D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem     2.0325   D131: Harga Daging Ayam di Palembang Rp 40 Ribu per Kg         0.8563 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.7878
+    4 D45: Harga Sembako Jatim Hari Ini: Daging Ayam, Minyak        0.0542 D37: Harga Cabai Rawit-Bawang di Pasar Galiran Naik Jel     1.9174 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi         0.8477 D110: Harga Ayam-Cabai Rawit Merah di Palembang Masih Ti       0.7822
+    5 D29: Harga Sembako Jatim Hari Ini: Cabai Naik Semua, Ay       0.0540 D12: Pramono: Harga Pangan di Jakarta Naik Sedikit, tap     1.8880 D110: Harga Ayam-Cabai Rawit Merah di Palembang Masih Ti         0.8443   D131: Harga Daging Ayam di Palembang Rp 40 Ribu per Kg       0.7804
 
 Q2 | 'harga cabai turun' | token: ['harga', 'cabai', 'turun']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.1408  D27: Harga Cabai di Medan Turun, Jadi Rp 75 Ribu per Kg     3.8415
-    2  D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu       0.1374  D42: Harga Minyak Goreng Subsidi Capai Rp 20.000/Liter      3.8224
-    3   D10: Harga Cabai Rawit Merah di Palembang Masih Tinggi       0.1236  D83: Harga Cabai Merah-Daging Ayam di Sumut Mulai Turun     3.7964
-    4  D29: Harga Sembako Jatim Hari Ini: Cabai Naik Semua, Ay       0.1226 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le     3.7941
-    5 D105: Naik Turun Harga Sembako di Jawa Timur, Cek Daftar       0.1215  D28: Harga Cabai di Palembang Masih Tinggi, Pedagang Ku     3.7283
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.1408  D27: Harga Cabai di Medan Turun, Jadi Rp 75 Ribu per Kg     3.8415  D27: Harga Cabai di Medan Turun, Jadi Rp 75 Ribu per Kg         0.9439  D27: Harga Cabai di Medan Turun, Jadi Rp 75 Ribu per Kg       0.8481
+    2  D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu       0.1374  D42: Harga Minyak Goreng Subsidi Capai Rp 20.000/Liter      3.8224 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le         0.9274 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.8080
+    3   D10: Harga Cabai Rawit Merah di Palembang Masih Tinggi       0.1236  D83: Harga Cabai Merah-Daging Ayam di Sumut Mulai Turun     3.7964   D6: Cabai Merah di Sumut Makin Pedas, Harga Tembus Rp          0.9259     D31: Harga Cabai di Medan Naik, Tembus Rp 80 Ribu/Kg       0.7940
+    4  D29: Harga Sembako Jatim Hari Ini: Cabai Naik Semua, Ay       0.1226 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le     3.7941     D31: Harga Cabai di Medan Naik, Tembus Rp 80 Ribu/Kg         0.9194 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le       0.7853
+    5 D105: Naik Turun Harga Sembako di Jawa Timur, Cek Daftar       0.1215  D28: Harga Cabai di Palembang Masih Tinggi, Pedagang Ku     3.7283 D136: Harga Cabai-Ayam Terus Naik, Disdag Palembang Ungk         0.9160 D136: Harga Cabai-Ayam Terus Naik, Disdag Palembang Ungk       0.7803
 
 Q3 | 'operasi pasar minyak goreng' | token: ['operasi', 'pasar', 'minyak', 'goreng']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1  D92: Bulog Sumsel Babel Gencarkan Operasi Pasar Migor,        0.2291  D92: Bulog Sumsel Babel Gencarkan Operasi Pasar Migor,     10.8264
-    2 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi       0.1679 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi     7.8227
-    3 D120: Herman Deru Pastikan Stok Beras di Sumsel Aman hin       0.1385  D42: Harga Minyak Goreng Subsidi Capai Rp 20.000/Liter      6.3583
-    4  D43: Harga Sembako Jatim Hari Ini: Minyak Goreng, Gas E       0.1235  D43: Harga Sembako Jatim Hari Ini: Minyak Goreng, Gas E     6.0812
-    5  D42: Harga Minyak Goreng Subsidi Capai Rp 20.000/Liter        0.1227  D46: Harga Sembako Jatim Hari Ini: Minyak Goreng, Dagin     5.9146
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1  D92: Bulog Sumsel Babel Gencarkan Operasi Pasar Migor,        0.2291  D92: Bulog Sumsel Babel Gencarkan Operasi Pasar Migor,     10.8264  D92: Bulog Sumsel Babel Gencarkan Operasi Pasar Migor,          0.8538  D92: Bulog Sumsel Babel Gencarkan Operasi Pasar Migor,        0.8655
+    2 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi       0.1679 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi     7.8227  D42: Harga Minyak Goreng Subsidi Capai Rp 20.000/Liter          0.7943  D42: Harga Minyak Goreng Subsidi Capai Rp 20.000/Liter        0.8282
+    3 D120: Herman Deru Pastikan Stok Beras di Sumsel Aman hin       0.1385  D42: Harga Minyak Goreng Subsidi Capai Rp 20.000/Liter      6.3583 D103: Beras Premium 5 Kg Sulit Didapat, Gubernur Sumsel:         0.7227 D103: Beras Premium 5 Kg Sulit Didapat, Gubernur Sumsel:       0.7578
+    4  D43: Harga Sembako Jatim Hari Ini: Minyak Goreng, Gas E       0.1235  D43: Harga Sembako Jatim Hari Ini: Minyak Goreng, Gas E     6.0812 D124: Atasi Kenaikan Harga, Pemkot Medan Gelar Pasar Mur         0.7084 D110: Harga Ayam-Cabai Rawit Merah di Palembang Masih Ti       0.7564
+    5  D42: Harga Minyak Goreng Subsidi Capai Rp 20.000/Liter        0.1227  D46: Harga Sembako Jatim Hari Ini: Minyak Goreng, Dagin     5.9146  D43: Harga Sembako Jatim Hari Ini: Minyak Goreng, Gas E         0.7059 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi       0.7489
 
 Q4 | 'stok beras Bulog' | token: ['stok', 'beras', 'bulog']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1             D71: Stok Beras Nasional Tembus 4,8 Juta Ton       0.1661  D70: Stok Tembus 4,8 Juta Ton, Gudang Bulog Tak Muat La     4.5227
-    2  D70: Stok Tembus 4,8 Juta Ton, Gudang Bulog Tak Muat La       0.1597             D71: Stok Beras Nasional Tembus 4,8 Juta Ton     4.4964
-    3 D106: Sumut Dapat Pasokan 4.434 Ton Beras dari Jatim, Bu       0.1163 D122: Herman Deru Pastikan Stok Beras di Sumsel Aman Usa     4.4291
-    4  D76: Jaga Harga Sesuai HET, Jajaran BULOG Gelontorkan B       0.1142  D65: BULOG & Komisi IV DPR Sidak Pasar Induk Beras Cipi     4.3253
-    5  D22: Beras 5 Kilogram Masih Sulit Dicari, BI Ungkap Gab       0.1073  D79: Beras di Toko Ritel Modern Kosong, Bulog Diminta G     4.2945
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1             D71: Stok Beras Nasional Tembus 4,8 Juta Ton       0.1661  D70: Stok Tembus 4,8 Juta Ton, Gudang Bulog Tak Muat La     4.5227  D70: Stok Tembus 4,8 Juta Ton, Gudang Bulog Tak Muat La         0.9397  D70: Stok Tembus 4,8 Juta Ton, Gudang Bulog Tak Muat La       0.8843
+    2  D70: Stok Tembus 4,8 Juta Ton, Gudang Bulog Tak Muat La       0.1597             D71: Stok Beras Nasional Tembus 4,8 Juta Ton     4.4964             D71: Stok Beras Nasional Tembus 4,8 Juta Ton         0.9366             D71: Stok Beras Nasional Tembus 4,8 Juta Ton       0.8842
+    3 D106: Sumut Dapat Pasokan 4.434 Ton Beras dari Jatim, Bu       0.1163 D122: Herman Deru Pastikan Stok Beras di Sumsel Aman Usa     4.4291 D122: Herman Deru Pastikan Stok Beras di Sumsel Aman Usa         0.9279 D122: Herman Deru Pastikan Stok Beras di Sumsel Aman Usa       0.8149
+    4  D76: Jaga Harga Sesuai HET, Jajaran BULOG Gelontorkan B       0.1142  D65: BULOG & Komisi IV DPR Sidak Pasar Induk Beras Cipi     4.3253  D73: Stok Beras di Wilayah Sumsel Babel Aman, Bulog Mas         0.8979  D79: Beras di Toko Ritel Modern Kosong, Bulog Diminta G       0.8099
+    5  D22: Beras 5 Kilogram Masih Sulit Dicari, BI Ungkap Gab       0.1073  D79: Beras di Toko Ritel Modern Kosong, Bulog Diminta G     4.2945  D15: Jajaran BULOG Seluruh RI Turun ke Pasar, Pastikan          0.8953 D106: Sumut Dapat Pasokan 4.434 Ton Beras dari Jatim, Bu       0.8064
 
 Q5 | 'inflasi bahan pangan' | token: ['inflasi', 'bahan', 'pangan']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1 D149: Inflasi Tahunan Sumsel Tercatat 2,89%, Lebih Renda       0.1342 D149: Inflasi Tahunan Sumsel Tercatat 2,89%, Lebih Renda     4.9731
-    2                   D52: BPS Catat Inflasi September 0,30%       0.1285  D12: Pramono: Harga Pangan di Jakarta Naik Sedikit, tap     4.8867
-    3  D12: Pramono: Harga Pangan di Jakarta Naik Sedikit, tap       0.1253  D86: Kenaikan BBM Penyumbang Inflasi Terbesar di Bali p     4.7605
-    4  D90: Cabai dan Tiket Pesawat Catat Inflasi Tertinggi di       0.1148  D90: Cabai dan Tiket Pesawat Catat Inflasi Tertinggi di     4.7162
-    5 D128: Inflasi Agustus 0,21%, Didorong Daging Ayam-Emas P       0.1137 D147: Harga Telur Ayam di Palembang Turun Dipicu Pasokan     4.7116
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1 D149: Inflasi Tahunan Sumsel Tercatat 2,89%, Lebih Renda       0.1342 D149: Inflasi Tahunan Sumsel Tercatat 2,89%, Lebih Renda     4.9731  D51: Pemerintah Jamin Kualitas Gizi MBG Nggak Terpengar         0.8604  D51: Pemerintah Jamin Kualitas Gizi MBG Nggak Terpengar       0.7916
+    2                   D52: BPS Catat Inflasi September 0,30%       0.1285  D12: Pramono: Harga Pangan di Jakarta Naik Sedikit, tap     4.8867  D50: Sekjen Kemendagri Minta Pemda Perkuat Pengendalian         0.8543 D115: Inflasi Tahunan Agustus 2026 Lebih Tinggi dari 202       0.7864
+    3  D12: Pramono: Harga Pangan di Jakarta Naik Sedikit, tap       0.1253  D86: Kenaikan BBM Penyumbang Inflasi Terbesar di Bali p     4.7605  D14: Inflasi RI 3,19%, Mendagri Minta Pemda Waspadai Ke         0.8425   D8: Cabai Rawit-Daging Ayam Jadi Biang Kerok Inflasi R       0.7727
+    4  D90: Cabai dan Tiket Pesawat Catat Inflasi Tertinggi di       0.1148  D90: Cabai dan Tiket Pesawat Catat Inflasi Tertinggi di     4.7162 D149: Inflasi Tahunan Sumsel Tercatat 2,89%, Lebih Renda         0.8348  D86: Kenaikan BBM Penyumbang Inflasi Terbesar di Bali p       0.7713
+    5 D128: Inflasi Agustus 0,21%, Didorong Daging Ayam-Emas P       0.1137 D147: Harga Telur Ayam di Palembang Turun Dipicu Pasokan     4.7116  D13: Harga Pangan Naik, Siska Minta Distributor Aktif K         0.8314  D50: Sekjen Kemendagri Minta Pemda Perkuat Pengendalian       0.7673
 
 Q6 | 'harga telur ayam' | token: ['harga', 'telur', 'ayam']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.1725 D147: Harga Telur Ayam di Palembang Turun Dipicu Pasokan     5.0542
-    2  D47: Harga Sembako Jatim Hari Ini: Minyak Goreng, Telur       0.1572 D150: Harga Telur Ayam di Sumsel Anjlok, DKPP Sebut Imba     4.9808
-    3  D45: Harga Sembako Jatim Hari Ini: Daging Ayam, Minyak        0.1556 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi     4.7628
-    4  D29: Harga Sembako Jatim Hari Ini: Cabai Naik Semua, Ay       0.1455  D47: Harga Sembako Jatim Hari Ini: Minyak Goreng, Telur     4.7534
-    5  D87: Harga Sembako Jatim Hari Ini: Cabai Melonjak, Miny       0.1419  D45: Harga Sembako Jatim Hari Ini: Daging Ayam, Minyak      4.6799
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.1725 D147: Harga Telur Ayam di Palembang Turun Dipicu Pasokan     5.0542   D7: Harga Ayam di Medan Rp 46 Ribu/Kg, Pedagang: Masih         0.9118 D147: Harga Telur Ayam di Palembang Turun Dipicu Pasokan       0.8252
+    2  D47: Harga Sembako Jatim Hari Ini: Minyak Goreng, Telur       0.1572 D150: Harga Telur Ayam di Sumsel Anjlok, DKPP Sebut Imba     4.9808 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi         0.8989 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi       0.8122
+    3  D45: Harga Sembako Jatim Hari Ini: Daging Ayam, Minyak        0.1556 D143: Harga Ayam Potong dan Telur di Palembang Naik Lagi     4.7628 D133: DKPP Awasi Kenaikan Harga Daging Sapi-Ayam Jelang          0.8971 D150: Harga Telur Ayam di Sumsel Anjlok, DKPP Sebut Imba       0.8005
+    4  D29: Harga Sembako Jatim Hari Ini: Cabai Naik Semua, Ay       0.1455  D47: Harga Sembako Jatim Hari Ini: Minyak Goreng, Telur     4.7534   D131: Harga Daging Ayam di Palembang Rp 40 Ribu per Kg         0.8876   D131: Harga Daging Ayam di Palembang Rp 40 Ribu per Kg       0.7952
+    5  D87: Harga Sembako Jatim Hari Ini: Cabai Melonjak, Miny       0.1419  D45: Harga Sembako Jatim Hari Ini: Daging Ayam, Minyak      4.6799 D125: Harga Bahan Pokok di Sumsel Tinggi, Diprediksi Nor         0.8875   D7: Harga Ayam di Medan Rp 46 Ribu/Kg, Pedagang: Masih       0.7947
 
 Q7 | 'bawang merah naik' | token: ['bawang', 'merah', 'naik']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.1919  D39: Stok Menipis, Bawang Merah di Pasar Lakessi Parepa     5.3220
-    2  D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu       0.1653 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per     5.2904
-    3   D10: Harga Cabai Rawit Merah di Palembang Masih Tinggi       0.1505  D91: Harga Sayur di Pasar Peterongan Semarang Terus Nai     5.2435
-    4 D108: Harga Sembako Jatim Hari Ini: Minyak Goreng, Bawan       0.1485 D108: Harga Sembako Jatim Hari Ini: Minyak Goreng, Bawan     4.9735
-    5 D105: Naik Turun Harga Sembako di Jawa Timur, Cek Daftar       0.1390 D136: Harga Cabai-Ayam Terus Naik, Disdag Palembang Ungk     4.9266
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                          W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.1919  D39: Stok Menipis, Bawang Merah di Pasar Lakessi Parepa     5.3220 D36: Jelang Panen, Harga Bawang Merah Probolinggo Anjlo         0.9048  D36: Jelang Panen, Harga Bawang Merah Probolinggo Anjlo       0.8240
+    2  D11: Harga Cabai Rawit Tambah Mahal, Hampir Rp 100 Ribu       0.1653 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per     5.2904 D39: Stok Menipis, Bawang Merah di Pasar Lakessi Parepa         0.9015  D39: Stok Menipis, Bawang Merah di Pasar Lakessi Parepa       0.8192
+    3   D10: Harga Cabai Rawit Merah di Palembang Masih Tinggi       0.1505  D91: Harga Sayur di Pasar Peterongan Semarang Terus Nai     5.2435 D91: Harga Sayur di Pasar Peterongan Semarang Terus Nai         0.8978 D144: Bawang Merah di Palembang Naik Jadi Rp 48 Ribu per       0.7721
+    4 D108: Harga Sembako Jatim Hari Ini: Minyak Goreng, Bawan       0.1485 D108: Harga Sembako Jatim Hari Ini: Minyak Goreng, Bawan     4.9735 D27: Harga Cabai di Medan Turun, Jadi Rp 75 Ribu per Kg         0.8798  D91: Harga Sayur di Pasar Peterongan Semarang Terus Nai       0.7709
+    5 D105: Naik Turun Harga Sembako di Jawa Timur, Cek Daftar       0.1390 D136: Harga Cabai-Ayam Terus Naik, Disdag Palembang Ungk     4.9266    D31: Harga Cabai di Medan Naik, Tembus Rp 80 Ribu/Kg         0.8672  D28: Harga Cabai di Palembang Masih Tinggi, Pedagang Ku       0.7611
 
 Q8 | 'harga eceran tertinggi HET' | token: ['harga', 'ecer', 'tinggi', 'het']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1  D83: Harga Cabai Merah-Daging Ayam di Sumut Mulai Turun       0.2098  D83: Harga Cabai Merah-Daging Ayam di Sumut Mulai Turun     7.9133
-    2 D106: Sumut Dapat Pasokan 4.434 Ton Beras dari Jatim, Bu       0.1748   D6: Cabai Merah di Sumut Makin Pedas, Harga Tembus Rp      7.3451
-    3  D76: Jaga Harga Sesuai HET, Jajaran BULOG Gelontorkan B       0.1677 D145: Pedagang Olahan Ayam di Medan Menjerit, Harga Maha     7.0938
-    4  D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem       0.1499 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le     6.8212
-    5 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le       0.1426  D24: Sidak Produsen dan Toko Beras di Kota Blitar, Ini      6.7421
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1  D83: Harga Cabai Merah-Daging Ayam di Sumut Mulai Turun       0.2098  D83: Harga Cabai Merah-Daging Ayam di Sumut Mulai Turun     7.9133  D83: Harga Cabai Merah-Daging Ayam di Sumut Mulai Turun         0.8238  D83: Harga Cabai Merah-Daging Ayam di Sumut Mulai Turun       0.7830
+    2 D106: Sumut Dapat Pasokan 4.434 Ton Beras dari Jatim, Bu       0.1748   D6: Cabai Merah di Sumut Makin Pedas, Harga Tembus Rp      7.3451 D145: Pedagang Olahan Ayam di Medan Menjerit, Harga Maha         0.7832   D6: Cabai Merah di Sumut Makin Pedas, Harga Tembus Rp        0.7413
+    3  D76: Jaga Harga Sesuai HET, Jajaran BULOG Gelontorkan B       0.1677 D145: Pedagang Olahan Ayam di Medan Menjerit, Harga Maha     7.0938   D6: Cabai Merah di Sumut Makin Pedas, Harga Tembus Rp          0.7738 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le       0.7217
+    4  D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem       0.1499 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le     6.8212     D31: Harga Cabai di Medan Naik, Tembus Rp 80 Ribu/Kg         0.7713 D145: Pedagang Olahan Ayam di Medan Menjerit, Harga Maha       0.7074
+    5 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le       0.1426  D24: Sidak Produsen dan Toko Beras di Kota Blitar, Ini      6.7421 D138: Sempat Naik, Harga Cabai Merah di Sumut Kembali Le         0.7707 D142: Satgas Saber Pangan Sidak di Palembang, Stok dan H       0.7010
 
 Q9 | 'impor beras' | token: ['impor', 'beras']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1  D79: Beras di Toko Ritel Modern Kosong, Bulog Diminta G       0.1474 D117: Harga Beras Bisa Tembus Rp 20.000/Kg Jika RI Terus     5.5574
-    2 D117: Harga Beras Bisa Tembus Rp 20.000/Kg Jika RI Terus       0.1463  D79: Beras di Toko Ritel Modern Kosong, Bulog Diminta G     4.8187
-    3  D12: Pramono: Harga Pangan di Jakarta Naik Sedikit, tap       0.1389  D66: Cek Pasar Induk Cipinang, Titiek Soeharto Sebut St     4.7211
-    4  D18: BPS Catat Harga Beras Naik September 2026, Begini        0.1326  D21: Beras di Ritel Modern Kosong Imbas Fortifikasi Dis     4.7056
-    5  D21: Beras di Ritel Modern Kosong Imbas Fortifikasi Dis       0.1277   D3: Ekspor Baja RI Dapat Tekanan Dunia, Tarif 50% Dipa     4.4375
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1  D79: Beras di Toko Ritel Modern Kosong, Bulog Diminta G       0.1474 D117: Harga Beras Bisa Tembus Rp 20.000/Kg Jika RI Terus     5.5574   D5: Hashim Bantah Indonesia Gelap, Pamer Swasembada Be         0.8607   D5: Hashim Bantah Indonesia Gelap, Pamer Swasembada Be       0.7507
+    2 D117: Harga Beras Bisa Tembus Rp 20.000/Kg Jika RI Terus       0.1463  D79: Beras di Toko Ritel Modern Kosong, Bulog Diminta G     4.8187 D135: Terbit! Aturan Baru Ekspor Beras dan Kirim Pisang          0.8445 D117: Harga Beras Bisa Tembus Rp 20.000/Kg Jika RI Terus       0.7124
+    3  D12: Pramono: Harga Pangan di Jakarta Naik Sedikit, tap       0.1389  D66: Cek Pasar Induk Cipinang, Titiek Soeharto Sebut St     4.7211  D21: Beras di Ritel Modern Kosong Imbas Fortifikasi Dis         0.7425   D3: Ekspor Baja RI Dapat Tekanan Dunia, Tarif 50% Dipa       0.6819
+    4  D18: BPS Catat Harga Beras Naik September 2026, Begini        0.1326  D21: Beras di Ritel Modern Kosong Imbas Fortifikasi Dis     4.7056 D102: Produsen Diminta Setop Sementara Beras Fortifikasi         0.7305 D135: Terbit! Aturan Baru Ekspor Beras dan Kirim Pisang        0.6800
+    5  D21: Beras di Ritel Modern Kosong Imbas Fortifikasi Dis       0.1277   D3: Ekspor Baja RI Dapat Tekanan Dunia, Tarif 50% Dipa     4.4375  D70: Stok Tembus 4,8 Juta Ton, Gudang Bulog Tak Muat La         0.7216  D19: Paceklik di Depan Mata, Gimana Nasib Harga Beras?        0.6579
 
 Q10 | 'satgas pangan sidak pasar' | token: ['satgas', 'pangan', 'sidak', 'pasar']
- rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor
-    1  D82: Jaga Stabilitas Harga, Satgas Pangan Polres Blitar       0.2481  D82: Jaga Stabilitas Harga, Satgas Pangan Polres Blitar    10.4008
-    2  D24: Sidak Produsen dan Toko Beras di Kota Blitar, Ini        0.1735  D24: Sidak Produsen dan Toko Beras di Kota Blitar, Ini      9.7395
-    3 D142: Satgas Saber Pangan Sidak di Palembang, Stok dan H       0.1710 D142: Satgas Saber Pangan Sidak di Palembang, Stok dan H     8.1010
-    4  D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem       0.1582  D81: Pemerintah Siapkan Pasar Murah Cegah Harga Beras N     8.0028
-    5  D81: Pemerintah Siapkan Pasar Murah Cegah Harga Beras N       0.1414  D65: BULOG & Komisi IV DPR Sidak Pasar Induk Beras Cipi     7.4196
+ rank                                             TF-IDF judul  TF-IDF skor                                               BM25 judul  BM25 skor                                           W2V-CBOW judul  W2V-CBOW skor                                             W2V-SG judul  W2V-SG skor
+    1  D82: Jaga Stabilitas Harga, Satgas Pangan Polres Blitar       0.2481  D82: Jaga Stabilitas Harga, Satgas Pangan Polres Blitar    10.4008  D81: Pemerintah Siapkan Pasar Murah Cegah Harga Beras N         0.8592  D24: Sidak Produsen dan Toko Beras di Kota Blitar, Ini        0.8583
+    2  D24: Sidak Produsen dan Toko Beras di Kota Blitar, Ini        0.1735  D24: Sidak Produsen dan Toko Beras di Kota Blitar, Ini      9.7395  D24: Sidak Produsen dan Toko Beras di Kota Blitar, Ini          0.8508  D82: Jaga Stabilitas Harga, Satgas Pangan Polres Blitar       0.8454
+    3 D142: Satgas Saber Pangan Sidak di Palembang, Stok dan H       0.1710 D142: Satgas Saber Pangan Sidak di Palembang, Stok dan H     8.1010  D82: Jaga Stabilitas Harga, Satgas Pangan Polres Blitar         0.8289  D81: Pemerintah Siapkan Pasar Murah Cegah Harga Beras N       0.8178
+    4  D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem       0.1582  D81: Pemerintah Siapkan Pasar Murah Cegah Harga Beras N     8.0028 D140: Pangan Murah Polda Babel di Taman Bhaypark Diserbu         0.7738  D75: Sidak ke Pasar, Bos Bulog Temukan Harga Beras Prem       0.7601
+    5  D81: Pemerintah Siapkan Pasar Murah Cegah Harga Beras N       0.1414  D65: BULOG & Komisi IV DPR Sidak Pasar Induk Beras Cipi     7.4196  D15: Jajaran BULOG Seluruh RI Turun ke Pasar, Pastikan          0.7738 D142: Satgas Saber Pangan Sidak di Palembang, Stok dan H       0.7416
 
 Disimpan: C:\tugas2_ir\tugas2_ir\hasil\hasil_ranking_topk.csv (top-10 lengkap dengan URL dan cuplikan)
 
 ====================================================================================================
-11. POOLING DAN RELEVANCE JUDGMENT
+12. POOLING DAN RELEVANCE JUDGMENT
 ====================================================================================================
-Sumber label: qrels_template.csv | QRELS_MODE = MANUAL
-Template v2: 136 baris | BARU (perlu dilabeli): 0 | sudah berlabel: 136
+Sumber label: qrels_template.csv | QRELS_MODE = MANUAL-BELUM-LENGKAP (64 pasangan pool belum berlabel)
+Template v2: 200 baris | BARU (perlu dilabeli): 64 | sudah berlabel: 136
           baris  BARU
 query_id             
-Q1           17     0
-Q2           14     0
-Q3           13     0
-Q4           14     0
-Q5           14     0
-Q6           14     0
-Q7           14     0
-Q8           12     0
-Q9           11     0
-Q10          13     0
+Q1           27    10
+Q2           23     9
+Q3           19     6
+Q4           18     4
+Q5           15     1
+Q6           21     7
+Q7           20     6
+Q8           19     7
+Q9           22    11
+Q10          16     3
 Disimpan: C:\tugas2_ir\tugas2_ir\evaluation\qrels_template_v2.csv
+Langkah: isi 'relevance' (0/1/2) pada baris status=BARU -> simpan sebagai qrels_labeled_v2.csv -> jalankan ulang python main.py
                      Q1  Q2  Q3  Q4  Q5  Q6  Q7  Q8  Q9  Q10
 dinilai              17  14  13  14  14  14  14  12  11   13
 relevan (>=1)         7  13   8  14  12  13   6   5   8    8
 sangat relevan (=2)   2   5   1   8   8  13   6   5   2    5
 
 ====================================================================================================
-12. EVALUASI | mode label: MANUAL
+13. EVALUASI | mode label: MANUAL-BELUM-LENGKAP (64 pasangan pool belum berlabel)
 ====================================================================================================
 Ringkasan - relevansi LONGGAR (grade >= 1), rata-rata atas query:
-               P@5     R@5    F1@5  P@10    R@10   F1@10     MAP  MRR  nDCG@10
-method                                                                        
-tfidf         0.82  0.4572  0.5717  0.70  0.7398  0.6999  0.7883  1.0   0.7710
-bm25          0.84  0.4879  0.6009  0.76  0.8474  0.7797  0.8521  1.0   0.8825
-boolean_bm25  0.78  0.4504  0.5547  0.66  0.7224  0.6685  0.7232  1.0   0.8362
+                    P@5     R@5    F1@5  P@10    R@10   F1@10     MAP     MRR  nDCG@10
+method                                                                                
+tfidf              0.82  0.4572  0.5717  0.70  0.7398  0.6999  0.7883  1.0000   0.7710
+bm25               0.84  0.4879  0.6009  0.76  0.8474  0.7797  0.8521  1.0000   0.8825
+word2vec_cbow      0.48  0.2706  0.3356  0.36  0.3871  0.3620  0.4774  0.8333   0.4956
+word2vec_skipgram  0.58  0.3228  0.4025  0.47  0.5040  0.4724  0.5900  0.9000   0.6081
+boolean_bm25       0.78  0.4504  0.5547  0.66  0.7224  0.6685  0.7232  1.0000   0.8362
 
 Ringkasan - relevansi KETAT (grade = 2):
-               P@5     R@5    F1@5  P@10    R@10   F1@10     MAP     MRR  nDCG@10
-method                                                                           
-tfidf         0.52  0.5735  0.4815  0.41  0.8011  0.4907  0.6694  0.8333   0.7710
-bm25          0.60  0.6835  0.5700  0.48  0.9276  0.5812  0.7925  0.9000   0.8825
-boolean_bm25  0.62  0.6960  0.5854  0.49  0.9401  0.5923  0.7946  0.9000   0.8362
+                    P@5     R@5    F1@5  P@10    R@10   F1@10     MAP     MRR  nDCG@10
+method                                                                                
+tfidf              0.52  0.5735  0.4815  0.41  0.8011  0.4907  0.6694  0.8333   0.7710
+bm25               0.60  0.6835  0.5700  0.48  0.9276  0.5812  0.7925  0.9000   0.8825
+word2vec_cbow      0.36  0.3719  0.3303  0.26  0.4862  0.3161  0.4972  0.7049   0.4956
+word2vec_skipgram  0.46  0.4814  0.4239  0.31  0.6291  0.3824  0.5889  0.8048   0.6081
+boolean_bm25       0.62  0.6960  0.5854  0.49  0.9401  0.5923  0.7946  0.9000   0.8362
 
 Cakupan penilaian (persen top-10 yang sudah berlabel; sisanya dianggap tidak relevan):
-query_id   Q1   Q2   Q3   Q4   Q5   Q6   Q7   Q8   Q9  Q10
-tfidf     1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
-bm25      1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
+query_id            Q1   Q2   Q3   Q4   Q5   Q6   Q7   Q8   Q9  Q10
+tfidf              1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
+bm25               1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0  1.0
+word2vec_cbow      0.3  0.4  0.4  0.7  0.9  0.3  0.4  0.4  0.2  0.7
+word2vec_skipgram  0.3  0.5  0.5  0.8  1.0  0.5  0.7  0.7  0.5  0.8
 Rata-rata cakupan -> TF-IDF: 1.000 | BM25: 1.000
+Ada dokumen top-10 yang belum berlabel (lihat bagian 11): metrik bisa meremehkan metode terkait.
 
 Boolean retrieval (set-based; presisi hanya pada dokumen hasil yang berlabel):
 query_id                                 boolean  n_hasil  n_berlabel  Precision(berlabel)  Recall     F1
@@ -463,7 +530,7 @@ F1@10       10.0      0.5812       0.4907   0.0905      0.0250     0.1547       
 Grafik disimpan: C:\tugas2_ir\tugas2_ir\hasil\perbandingan_metode.png
 
 ====================================================================================================
-13. EKSPERIMEN 2 - Perbedaan ranking VSM cosine vs BM25
+14. EKSPERIMEN 2 - Perbedaan ranking VSM cosine vs BM25
 ====================================================================================================
           overlap_top10 (Jaccard)  AP BM25 - TFIDF  |selisih AP|
 query_id                                                        
@@ -530,7 +597,7 @@ Dokumen dengan pergeseran peringkat terbesar: D145 (dl=120, avgdl=213.1, faktor 
 tinggi   2  70     0.3339          0.0089    0.7683            1.5676        1.2043
 
 ====================================================================================================
-14. EKSPERIMEN 3 - Query pendek dan spesifik (pengaruh tf dan panjang dokumen)
+15. EKSPERIMEN 3 - Query pendek dan spesifik (pengaruh tf dan panjang dokumen)
 ====================================================================================================
 
 ----------------------------------------------------------------------------------------------------
@@ -664,7 +731,7 @@ Cara membaca: spearman(dl,skor) > 0 = dokumen panjang cenderung diuntungkan; < 0
 Interpretasi untuk laporan harus ditulis dari angka di atas (bukan disalin dari sini).
 
 ====================================================================================================
-15. ANALISIS LANJUTAN
+16. ANALISIS LANJUTAN
 ====================================================================================================
 (a) Sensitivitas parameter BM25 (MAP, relevansi longgar):
         b=0.25   b=0.5  b=0.75   b=1.0
@@ -713,7 +780,7 @@ Dokumen relevan yang TIDAK masuk top-10: []
 
 
 ====================================================================================================
-16. EKSPOR HASIL
+17. EKSPOR HASIL
 ====================================================================================================
    C:\tugas2_ir\tugas2_ir\data\dataset_preprocessed.csv
    C:\tugas2_ir\tugas2_ir\index\inverted_index.json
@@ -732,7 +799,8 @@ Dokumen relevan yang TIDAK masuk top-10: []
 ====================================================================================================
 RINGKASAN
 ====================================================================================================
-Dokumen: 151 | vocabulary: 2701 | mode label: MANUAL
-MAP  -> TF-IDF: 0.7883 | BM25: 0.8521
-nDCG@10 -> TF-IDF: 0.7710 | BM25: 0.8825
+Dokumen: 151 | vocabulary: 2701 | mode label: MANUAL-BELUM-LENGKAP (64 pasangan pool belum berlabel)
+MAP      -> tfidf: 0.7883 | bm25: 0.8521 | word2vec_cbow: 0.4774 | word2vec_skipgram: 0.5900
+nDCG@10  -> tfidf: 0.7710 | bm25: 0.8825 | word2vec_cbow: 0.4956 | word2vec_skipgram: 0.6081
 Selisih AP (BM25 - TF-IDF) = 0.0638, CI95 [-0.0124, 0.1539] -> TIDAK bermakna pada data ini
+CATATAN: hasil evaluasi di atas BELUM final (mode label bukan MANUAL lengkap).

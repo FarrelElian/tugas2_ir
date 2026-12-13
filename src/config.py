@@ -45,3 +45,11 @@ DEFAULT_QUERIES = [
     ("Q9",  "impor beras",                 "impor AND beras",                        "impor;beras"),
     ("Q10", "satgas pangan sidak pasar",   "satgas AND pangan AND (sidak OR pasar)", "satgas"),
 ]
+
+# ---- Word2Vec (semantic retrieval) ----
+W2V_VECTOR_SIZE = 100
+W2V_WINDOW = 5
+W2V_MIN_COUNT = 1
+W2V_EPOCHS = 30
+W2V_WORKERS = 1       # 1 worker + seed tetap membantu hasil lebih reproducible
+W2V_SEED = 42
