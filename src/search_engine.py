@@ -1,5 +1,9 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 """Mesin pencari sederhana: menyatukan preprocessing, index, retrieval lexical, Word2Vec, dan Deep Learning semantic retrieval.
+=======
+"""Mesin pencari sederhana: menyatukan preprocessing, index, retrieval lexical, dan Word2Vec semantic retrieval.
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
 """Mesin pencari sederhana: menyatukan preprocessing, index, retrieval lexical, dan Word2Vec semantic retrieval.
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
@@ -10,7 +14,11 @@ Alur data dari query sampai Top-k:
     -> preprocessing (pipeline SAMA dengan dokumen)        -> token query
     -> ambil postings tiap term dari inverted index         -> dokumen kandidat
 <<<<<<< HEAD
+<<<<<<< HEAD
     -> hitung skor (cosine TF-IDF / BM25 / semantic) atau himpunan Boolean
+=======
+    -> hitung skor (cosine TF-IDF / BM25) atau himpunan Boolean
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
     -> hitung skor (cosine TF-IDF / BM25) atau himpunan Boolean
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
@@ -31,6 +39,7 @@ from . import config
 from .boolean_retrieval import BooleanRetriever
 from .bm25 import BM25Retriever
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 try:
     from .deep_text_retrieval import DeepTextRetriever
@@ -46,11 +55,16 @@ from .tfidf_retrieval import TfidfRetriever
 from .utils import rank_docs
 from .word2vec_retrieval import Word2VecRetriever
 =======
+=======
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 from .indexing import InvertedIndex
 from .preprocessing import build_docs_tokens, default_preprocessor, load_and_clean
 from .tfidf_retrieval import TfidfRetriever
 from .word2vec_retrieval import Word2VecRetriever
 from .utils import rank_docs
+<<<<<<< HEAD
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
+=======
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 
 OPERATOR_RE = re.compile(r"\b(AND|OR|NOT)\b")
@@ -58,7 +72,11 @@ OPERATOR_RE = re.compile(r"\b(AND|OR|NOT)\b")
 
 class SearchEngine:
 <<<<<<< HEAD
+<<<<<<< HEAD
     METHODS = ("tfidf", "bm25", "boolean", "word2vec_cbow", "word2vec_skipgram", "deep_sbert")
+=======
+    METHODS = ("tfidf", "bm25", "boolean", "word2vec_cbow", "word2vec_skipgram")
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
     METHODS = ("tfidf", "bm25", "boolean", "word2vec_cbow", "word2vec_skipgram")
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
@@ -78,6 +96,7 @@ class SearchEngine:
         self.word2vec_cbow = Word2VecRetriever(self.docs_tokens, sg=0, **w2v_args)
         self.word2vec_skipgram = Word2VecRetriever(self.docs_tokens, sg=1, **w2v_args)
 <<<<<<< HEAD
+<<<<<<< HEAD
         self.deep_sbert = None
         self.deep_sbert_error = None
         if DeepTextRetriever is None:
@@ -94,6 +113,8 @@ class SearchEngine:
                 )
             except (ImportError, OSError, RuntimeError) as exc:
                 self.deep_sbert_error = f"Gagal menginisialisasi DeepTextRetriever: {exc}"
+=======
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 
@@ -129,6 +150,7 @@ class SearchEngine:
                 ranked, error = [], str(e)
             scores = {d: 1.0 for d in ranked}
 <<<<<<< HEAD
+<<<<<<< HEAD
         elif method == "deep_sbert" and self.deep_sbert is None:
             ranked, scores = [], {}
             error = self.deep_sbert_error or "Metode 'deep_sbert' tidak aktif di environment ini."
@@ -145,13 +167,21 @@ class SearchEngine:
         else:
             retr = self.tfidf if method == "tfidf" else self.bm25
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
+=======
+        else:
+            retr = self.tfidf if method == "tfidf" else self.bm25
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
             scores = retr.score(q_tokens)
             ranked = rank_docs(scores)
 
         message = None
         if error:
 <<<<<<< HEAD
+<<<<<<< HEAD
             message = f"Metode/query tidak dapat dijalankan: {error}" if method != "boolean" else f"Query Boolean tidak valid: {error}"
+=======
+            message = f"Query Boolean tidak valid: {error}"
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
             message = f"Query Boolean tidak valid: {error}"
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
@@ -231,8 +261,13 @@ def run_cli(engine):
             print("Selesai.")
             break
 <<<<<<< HEAD
+<<<<<<< HEAD
         method = input("Metode [tfidf/bm25/word2vec_cbow/word2vec_skipgram/deep_sbert/boolean/both] (default bm25): ").strip().lower() or "bm25"
         if method not in {"tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram", "deep_sbert", "boolean", "both"}:
+=======
+        method = input("Metode [tfidf/bm25/boolean/both] (default bm25): ").strip().lower() or "bm25"
+        if method not in {"tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram", "boolean", "both"}:
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
         method = input("Metode [tfidf/bm25/boolean/both] (default bm25): ").strip().lower() or "bm25"
         if method not in {"tfidf", "bm25", "word2vec_cbow", "word2vec_skipgram", "boolean", "both"}:
@@ -249,7 +284,10 @@ def run_demo(engine):
     for q, m in [("harga beras naik", "tfidf"), ("harga beras naik", "bm25"),
                  ("harga beras naik", "word2vec_cbow"), ("harga beras naik", "word2vec_skipgram"),
 <<<<<<< HEAD
+<<<<<<< HEAD
                  ("harga beras naik", "deep_sbert"),
+=======
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
                  ("beras AND harga AND naik", "boolean"),
@@ -263,7 +301,11 @@ if __name__ == "__main__":
     args = ap.parse_args()
     eng = SearchEngine()
 <<<<<<< HEAD
+<<<<<<< HEAD
     run_demo(eng) if args.demo else run_cli(eng)
+=======
+    run_demo(eng) if args.demo else run_cli(eng)
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
     run_demo(eng) if args.demo else run_cli(eng)
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e

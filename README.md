@@ -87,12 +87,15 @@ Atur di `src/config.py`:
 - `W2V_SEED`: seed random (default 42).
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## Penambahan Deep Learning (`deep_sbert` / Sentence-BERT)
 
 Menambahkan retriever semantik berbasis Sentence-BERT (`DeepTextRetriever`) serta penanganan aman saat dependensi PyTorch/Sentence-BERT tidak tersedia di environment lokal:
 - `src/deep_text_retrieval.py`: implementasi `DeepTextRetriever` dengan cache vektor dokumen (`.npy`) dan penjagaan `ImportError` / `OSError` saat memuat `sentence_transformers` / `torch`.
 - `src/search_engine.py`: integrasi `deep_sbert` dengan *fallback* aman sehingga metode lain tetap dapat berjalan ketika `DeepTextRetriever` gagal diinisialisasi.
 - `src/experiments.py`: penambahan pengecekan `_has_deep_sbert`, penyesuaian `experiment1` dan `export_topk`, serta fungsi `experiment_deep_sbert` untuk menghitung `AP`, `MAP`, `nDCG@10`, dan Top-$k$ saat `deep_sbert` aktif.
+=======
+>>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 =======
 >>>>>>> eea81ae795262765c864d3528e2b820cc032265e
 ```
