@@ -13,7 +13,7 @@ from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 from Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory
 
 st.set_page_config(page_title='Modern Information Retrieval - Tugas 3', page_icon='🔎', layout='wide')
-DEFAULT_ARTIFACTS = Path(os.getenv('TUGAS3_ARTIFACT_DIR', Path(__file__).parent/'C:\tugas2_ir'))
+DEFAULT_ARTIFACTS = Path(os.getenv('TUGAS3_ARTIFACT_DIR', Path(__file__).resolve().parent))
 
 @st.cache_resource(show_spinner='Memuat artefak eksperimen...')
 def load_artifacts(path_text):
