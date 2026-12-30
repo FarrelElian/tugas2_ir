@@ -102,10 +102,6 @@ Menambahkan retriever semantik berbasis Sentence-BERT (`DeepTextRetriever`) sert
 - `src/search_engine.py`: integrasi `deep_sbert` dengan *fallback* aman sehingga metode lain tetap dapat berjalan ketika `DeepTextRetriever` gagal diinisialisasi.
 - `src/experiments.py`: penambahan pengecekan `_has_deep_sbert`, penyesuaian `experiment1` dan `export_topk`, serta fungsi `experiment_deep_sbert` untuk menghitung `AP`, `MAP`, `nDCG@10`, dan Top-$k$ saat `deep_sbert` aktif.
 =======
->>>>>>> eea81ae795262765c864d3528e2b820cc032265e
-=======
->>>>>>> eea81ae795262765c864d3528e2b820cc032265e
-```
 
 
 
