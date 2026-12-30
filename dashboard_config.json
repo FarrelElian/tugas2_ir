@@ -1,3 +1,14 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:374e3573e5862c8d63b244a7e5eb1f9bbb9913ece3e2a7eeac7920694e335025
-size 318
+{
+  "artifact_version": "1.0",
+  "doc_count": 151,
+  "methods": [
+    "tfidf",
+    "bm25",
+    "sbert",
+    "hybrid_rrf"
+  ],
+  "default_top_k": 5,
+  "model_path": "models/sentence_transformer/model",
+  "embedding_path": "embeddings/document_embeddings.npy",
+  "preprocessed_path": "dataset/dataset_preprocessed.csv"
+}

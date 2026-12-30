@@ -1,3 +1,51 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:0c98bdf94d357aa65db4997eeb1b29186d9f73b58c6d07de3e909efe74d05d51
-size 1017
+{
+  "project": "Tugas 3 Modern Information Retrieval",
+  "dataset_file": "dataset_crawling_ir.csv",
+  "n_documents": 151,
+  "n_queries": 10,
+  "n_qrels_pairs": 136,
+  "relevance_threshold": 1,
+  "eval_k": 5,
+  "top_k": 5,
+  "preprocessing": {
+    "case_folding": true,
+    "remove_url_number_symbol": true,
+    "stopword_removal": true,
+    "stemming": "Sastrawi",
+    "keep_words": [
+      "naik"
+    ],
+    "title_repeat": 1
+  },
+  "tfidf": {
+    "sublinear_tf": true,
+    "norm": "l2"
+  },
+  "bm25": {
+    "k1": 1.2,
+    "b": 0.75
+  },
+  "sentence_transformer": {
+    "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "max_seq_length": 256,
+    "batch_size": 32,
+    "normalized_embeddings": true
+  },
+  "hybrid": {
+    "method": "Reciprocal Rank Fusion",
+    "sources": [
+      "bm25",
+      "sbert"
+    ],
+    "rrf_k": 60
+  },
+  "metrics": [
+    "Precision@5",
+    "Recall@5",
+    "MAP",
+    "MRR"
+  ],
+  "seed": 42,
+  "device": "cuda",
+  "embedding_build_seconds": 2.4399163722991943
+}

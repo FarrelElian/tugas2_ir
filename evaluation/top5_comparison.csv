@@ -1,3 +1,41 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:5e73ddaf1c1a83b57c2c1e01932f905939461fc880c23d8ad2caeb305e1f7741
-size 2106
+﻿query_id,query_text,method,top5_doc_ids
+Q1,harga beras naik,tfidf,D11 D18 D75 D12 D131
+Q1,harga beras naik,bm25,D11 D18 D75 D37 D20
+Q1,harga beras naik,sbert,D18 D113 D111 D78 D130
+Q1,harga beras naik,hybrid_rrf,D18 D11 D37 D75 D100
+Q2,harga cabai turun,tfidf,D144 D42 D33 D83 D138
+Q2,harga cabai turun,bm25,D27 D138 D83 D42 D11
+Q2,harga cabai turun,sbert,D83 D27 D33 D28 D42
+Q2,harga cabai turun,hybrid_rrf,D27 D83 D42 D28 D33
+Q3,operasi pasar minyak goreng,tfidf,D92 D42 D143 D43 D46
+Q3,operasi pasar minyak goreng,bm25,D92 D143 D142 D120 D42
+Q3,operasi pasar minyak goreng,sbert,D92 D42 D15 D82 D40
+Q3,operasi pasar minyak goreng,hybrid_rrf,D92 D42 D15 D143 D124
+Q4,stok beras Bulog,tfidf,D71 D70 D122 D76 D79
+Q4,stok beras Bulog,bm25,D70 D71 D75 D69 D122
+Q4,stok beras Bulog,sbert,D71 D112 D118 D78 D113
+Q4,stok beras Bulog,hybrid_rrf,D71 D70 D64 D122 D113
+Q5,inflasi bahan pangan,tfidf,D149 D51 D12 D52 D128
+Q5,inflasi bahan pangan,bm25,D149 D12 D147 D13 D51
+Q5,inflasi bahan pangan,sbert,D8 D115 D128 D51 D52
+Q5,inflasi bahan pangan,hybrid_rrf,D149 D51 D8 D13 D90
+Q6,harga telur ayam,tfidf,D144 D150 D47 D147 D45
+Q6,harga telur ayam,bm25,D147 D150 D143 D47 D45
+Q6,harga telur ayam,sbert,D7 D150 D41 D147 D143
+Q6,harga telur ayam,hybrid_rrf,D150 D147 D143 D47 D41
+Q7,bawang merah naik,tfidf,D144 D11 D136 D42 D91
+Q7,bawang merah naik,bm25,D91 D144 D39 D11 D28
+Q7,bawang merah naik,sbert,D36 D144 D85 D34 D39
+Q7,bawang merah naik,hybrid_rrf,D144 D91 D39 D41 D37
+Q8,harga eceran tertinggi HET,tfidf,D83 D6 D76 D75 D138
+Q8,harga eceran tertinggi HET,bm25,D83 D6 D145 D76 D138
+Q8,harga eceran tertinggi HET,sbert,D6 D86 D83 D11 D138
+Q8,harga eceran tertinggi HET,hybrid_rrf,D6 D83 D138 D78 D11
+Q9,impor beras,tfidf,D117 D79 D21 D66 D18
+Q9,impor beras,bm25,D117 D79 D66 D21 D12
+Q9,impor beras,sbert,D61 D112 D118 D111 D78
+Q9,impor beras,hybrid_rrf,D18 D104 D71 D111 D65
+Q10,satgas pangan sidak pasar,tfidf,D82 D24 D142 D75 D81
+Q10,satgas pangan sidak pasar,bm25,D82 D24 D142 D81 D65
+Q10,satgas pangan sidak pasar,sbert,D82 D58 D124 D81 D54
+Q10,satgas pangan sidak pasar,hybrid_rrf,D82 D81 D142 D78 D124

@@ -1,3 +1,5 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e2ea1a577bc65a4f0354dc38103f61802dd5a5e0e3a31131c47cfd0afbb8e71b
-size 89
+stage,count
+raw_documents,151
+after_clean_and_deduplicate,151
+queries,10
+qrels_pairs,136
