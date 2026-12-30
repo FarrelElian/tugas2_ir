@@ -66,8 +66,7 @@ streamlit run app.py
 - Dengan ±10 query, selisih TF-IDF vs BM25 perlu dibaca bersama interval bootstrap pada log bagian 12.
 - Recall dihitung terhadap dokumen relevan yang ada di pool; dokumen tak berlabel dianggap tidak relevan.
 
-# Tugas 3 – Word Embedding dan Modern Information Retrieval
-
+## **Tugas 3 – Word Embedding dan Modern Information Retrieval**
 
 ```bash
 pip install -r requirements.txt
